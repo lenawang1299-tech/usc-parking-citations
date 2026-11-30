@@ -1,0 +1,67 @@
+lot,method,test_rows,test_tickets,auc,deviance,rank_auc,rank_dev
+McCarthy Way,Logit,924,297,0.6722,1.1578,5,5
+McCarthy Way,Random forest,924,297,0.7127,1.1549,1,4
+McCarthy Way,Lasso logit,924,297,0.7123,1.1284,2,1
+McCarthy Way,Pruned tree,924,297,0.6834,1.1296,3,2
+McCarthy Way,LPM,924,297,0.6723,1.1503,4,3
+McCarthy Way,Baseline,924,297,0.5909,1.2216,6,6
+Downey Way,Logit,1050,244,0.761,0.9259,3,3
+Downey Way,Random forest,1050,244,0.7694,0.9438,2,5
+Downey Way,Lasso logit,1050,244,0.7715,0.9157,1,1
+Downey Way,Pruned tree,1050,244,0.7501,0.9229,5,2
+Downey Way,LPM,1050,244,0.7567,0.9299,4,4
+Downey Way,Baseline,1050,244,0.6941,0.9952,6,6
+Figueroa St.,Logit,896,172,0.7723,0.8323,1,1
+Figueroa St.,Random forest,896,172,0.7535,0.8775,5,5
+Figueroa St.,Lasso logit,896,172,0.762,0.8488,4,4
+Figueroa St.,Pruned tree,896,172,0.7637,0.8368,3,2
+Figueroa St.,LPM,896,172,0.7702,0.8419,2,3
+Figueroa St.,Baseline,896,172,0.7264,0.8876,6,6
+Royal St.,Logit,1050,188,0.74,0.8205,3,2
+Royal St.,Random forest,1050,188,0.7458,0.8419,1,5
+Royal St.,Lasso logit,1050,188,0.7338,0.8304,5,4
+Royal St.,Pruned tree,1050,188,0.734,0.8274,4,3
+Royal St.,LPM,1050,188,0.7422,0.8173,2,1
+Royal St.,Baseline,1050,188,0.6641,0.8884,6,6
+Shrine,Logit,840,115,0.7813,0.673,2,1
+Shrine,Random forest,840,115,0.7766,0.7071,4,6
+Shrine,Lasso logit,840,115,0.7928,0.6805,1,2
+Shrine,Pruned tree,840,115,0.7658,0.6809,5,3
+Shrine,LPM,840,115,0.7767,0.6949,3,4
+Shrine,Baseline,840,115,0.7515,0.696,6,5
+Lot 2,Logit,980,119,0.6764,0.7005,2,3
+Lot 2,Random forest,980,119,0.6688,0.7021,5,4
+Lot 2,Lasso logit,980,119,0.7037,0.6847,1,2
+Lot 2,Pruned tree,980,119,0.6758,0.6827,3,1
+Lot 2,LPM,980,119,0.6737,0.7084,4,5
+Lot 2,Baseline,980,119,0.6127,0.7299,6,6
+Jefferson St.,Logit,966,109,0.7634,0.6138,3,2
+Jefferson St.,Random forest,966,109,0.7697,0.6241,2,4
+Jefferson St.,Lasso logit,966,109,0.7983,0.5928,1,1
+Jefferson St.,Pruned tree,966,109,0.7362,0.6231,5,3
+Jefferson St.,LPM,966,109,0.7372,0.6595,4,6
+Jefferson St.,Baseline,966,109,0.7234,0.6364,6,5
+Flower St.,Logit,938,123,0.7897,0.6563,1,1
+Flower St.,Random forest,938,123,0.7868,0.6748,2,4
+Flower St.,Lasso logit,938,123,0.7868,0.6695,3,3
+Flower St.,Pruned tree,938,123,0.7755,0.6679,5,2
+Flower St.,LPM,938,123,0.7771,0.6786,4,5
+Flower St.,Baseline,938,123,0.6607,0.7407,6,6
+Lot V,Logit,1064,34,0.7936,0.2577,4,4
+Lot V,Random forest,1064,34,0.7965,0.2485,3,3
+Lot V,Lasso logit,1064,34,0.8031,0.2426,1,1
+Lot V,Pruned tree,1064,34,0.7975,0.2448,2,2
+Lot V,LPM,1064,34,0.7667,0.2591,5,5
+Lot V,Baseline,1064,34,0.6975,0.2802,6,6
+37th Place,Logit,1008,30,0.7222,0.2834,3,1
+37th Place,Random forest,1008,30,0.7272,0.2867,2,3
+37th Place,Lasso logit,1008,30,0.7013,0.2925,4,4
+37th Place,Pruned tree,1008,30,0.7001,0.3057,5,6
+37th Place,LPM,1008,30,0.7293,0.2853,1,2
+37th Place,Baseline,1008,30,0.6914,0.2991,6,5
+Grand Ave.,Logit,966,34,0.822,0.2704,1,1
+Grand Ave.,Random forest,966,34,0.8032,0.2771,2,3
+Grand Ave.,Lasso logit,966,34,0.7969,0.2738,4,2
+Grand Ave.,Pruned tree,966,34,0.7575,0.2852,6,5
+Grand Ave.,LPM,966,34,0.8008,0.2857,3,6
+Grand Ave.,Baseline,966,34,0.7635,0.2794,5,4

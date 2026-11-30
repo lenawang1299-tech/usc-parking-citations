@@ -29,6 +29,8 @@ We run all six on every lot. We train on Fall 2024 to Spring 2026 and test on Fa
 5. Linear probability model
 6. Baseline: the share of past days with a ticket in each hour
 
+**Result:** lasso logit predicted Fall 2026 best on average (AUC 0.76), with plain logit a close second, so we use it for every lot. On weekdays each lot's riskiest hour falls between 9am and 4pm (Downey Way noon 53%, Royal St. noon 45%) and the evening is safest; weekends are much safer. Full results, predictions with confidence intervals, and how each number is calculated: [results/](results/) ([EXPLANATION.md](results/EXPLANATION.md)).
+
 ## Methods we ruled out
 
 - **RD, DiD, IV, experiments (RCT):** these measure cause and effect after a policy change. We're predicting, and there's no policy change.
@@ -41,8 +43,9 @@ We run all six on every lot. We train on Fall 2024 to Spring 2026 and test on Fa
 - Methods, pros and cons: [docs/methods_comparison.md](docs/methods_comparison.md)
 - Clean data for modeling: [data/clean/](data/clean/) (see its [data dictionary](data/clean/DATA_DICTIONARY.md))
 - Early charts: [preliminary_results/](preliminary_results/)
+- Model results and predictions: [results/](results/)
 - Every decision we made: [DECISION_LOG.md](DECISION_LOG.md)
 
-To rebuild everything in R, run `R/01_build_panel.R`, then `R/02_make_model_data.R`, then `preliminary_results/make_charts.R`.
+To rebuild everything in R, run `R/01_build_panel.R`, then `R/02_make_model_data.R`, then `preliminary_results/make_charts.R`, then `R/03_compare_methods.R` and `R/04_predictions.R`.
 
 The raw data in `data/` has plates and account IDs. Never show them in results.

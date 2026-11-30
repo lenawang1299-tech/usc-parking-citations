@@ -1,0 +1,13 @@
+data,method,mean_auc,mean_deviance,lots_best_auc,lots_best_deviance,mean_rank_auc,mean_rank_deviance
+events removed (main),Lasso logit,0.7602,0.6509,5,4,2.4545,2.2727
+events removed (main),Logit,0.754,0.6538,3,5,2.5455,2.1818
+events removed (main),Pruned tree,0.74,0.6552,0,1,4.1818,2.8182
+events removed (main),LPM,0.7457,0.6646,1,1,3.2727,4
+events removed (main),Random forest,0.7555,0.6671,2,0,2.6364,4.1818
+events removed (main),Baseline,0.6888,0.6959,0,0,5.9091,5.5455
+events kept,Lasso logit,0.7284,0.6918,6,8,2.3636,1.9091
+events kept,Logit,0.7209,0.6993,0,2,2.7273,2.6364
+events kept,Pruned tree,0.7075,0.704,0,0,4.1818,3.4545
+events kept,Random forest,0.7253,0.7043,4,0,2.2727,3.3636
+events kept,LPM,0.7113,0.7103,1,1,3.7273,4.0909
+events kept,Baseline,0.66,0.7344,0,0,5.7273,5.5455
