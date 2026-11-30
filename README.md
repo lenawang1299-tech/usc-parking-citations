@@ -1,30 +1,48 @@
-# usc-citation
+# When should I park so I don't get a ticket?
 
-Econ460 (Fall 2026) final project on USC parking citations.
+Econ460 final project (Fall 2026) on USC parking tickets. Here's what we've done so far.
 
-**Research question:** for each main-campus USC parking lot, which hours of a normal day have the lowest chance of getting a parking citation?
+## Research question
 
-Start here: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md). See also [`docs/methods_comparison.md`](docs/methods_comparison.md) and [`DECISION_LOG.md`](DECISION_LOG.md).
+**Plain version:** When should I park so I don't get a ticket?
 
-## How to run
+**Formal version:** For each main-campus USC parking lot, which hours of a normal school day have the lowest chance of a citation?
 
-From the repo root, in R (needs `data.table` and `ggplot2`):
+## What we did
 
-```r
-source("R/01_build_panel.R")        # builds the panels in output/
-source("R/02_make_model_data.R")    # clean modeling data in data/clean/
-source("preliminary_results/make_charts.R") # makes the preliminary-results charts
-```
+- Took 2 years of USC parking tickets (Nov 2024 to Nov 2026).
+- Kept the 11 busiest main-campus lots, class days only (no breaks, finals or event days), 7am to 9pm.
+- For every lot, day and hour we ask one yes/no question: **was there at least one ticket?**
 
-## Files
+## We test each lot on its own
 
-| File | What it is |
-|---|---|
-| `data/usc_parking_tickets_20261113.csv` | Raw tickets. Contains plates and account IDs: never print them. |
-| `data/clean/model_data.csv` | **Clean data for modeling.** See the [data dictionary](data/clean/DATA_DICTIONARY.md). Robustness version: `model_data_events_kept.csv`. |
-| `output/panel_main.csv` | Main panel: one row per lot × class day × hour (7am to 9pm), event lot-days removed. Class days only (fall and spring semesters, no breaks, holidays or finals). |
-| `output/panel_events_kept.csv` | Same, with event lot-days kept and flagged (`event_lotday`), for the robustness check. |
-| `output/panel_build_summary.csv` | Ticket and row counts at each cleaning step. |
-| `preliminary_results/` | The three preliminary-results charts, their numbers, the R code, and [`EXPLANATION.md`](preliminary_results/EXPLANATION.md) on how each number is calculated. |
+We fit a **separate model for each of the 11 lots**. Why: big lots get more tickets just because they hold more cars. Inside one lot the size never changes, so comparing its hours is fair. So we compare **hours within a lot**, not lots against each other.
 
-Panel columns: `lot`, `date`, `hour` (7 = 7:00 to 7:59), `weekday`, `term` (Fall 2024 ... Fall 2026), `semester` (fall / spring), `split` (train = Fall 2024 to Spring 2026, test = Fall 2026), `any_ticket` (0/1 outcome), `n_tickets` (count, for robustness).
+## Methods we'll try
+
+We run all six on every lot. We train on Fall 2024 to Spring 2026 and test on Fall 2026. Whichever predicts Fall 2026 best wins.
+
+1. Logit (logistic regression)
+2. Random forest
+3. Lasso logit
+4. Pruned classification tree
+5. Linear probability model
+6. Baseline: the share of past days with a ticket in each hour
+
+## Methods we ruled out
+
+- **RD, DiD, IV, experiments (RCT):** these measure cause and effect after a policy change. We're predicting, and there's no policy change.
+- **Multinomial logit:** it predicts *which hour* a ticket falls in, not the chance of a ticket in each hour. Wrong question.
+- **K-means, PCA:** they group data but don't predict anything.
+
+## More detail
+
+- Full plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
+- Methods, pros and cons: [docs/methods_comparison.md](docs/methods_comparison.md)
+- Clean data for modeling: [data/clean/](data/clean/) (see its [data dictionary](data/clean/DATA_DICTIONARY.md))
+- Early charts: [preliminary_results/](preliminary_results/)
+- Every decision we made: [DECISION_LOG.md](DECISION_LOG.md)
+
+To rebuild everything in R, run `R/01_build_panel.R`, then `R/02_make_model_data.R`, then `preliminary_results/make_charts.R`.
+
+The raw data in `data/` has plates and account IDs. Never show them in results.
