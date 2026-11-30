@@ -1,0 +1,14 @@
+step,value
+All tickets in raw file,"81,693"
+Tickets in the 11 main-campus lots,"58,754"
+  of which event tickets (Comment mentions 'Event'),"6,153"
+  of which on event lot-days (dropped),"8,146"
+"Tickets on normal lot-days, all dates and hours","50,608"
+"Tickets on normal lot-days, 7am-9pm","50,498"
+"Tickets on normal lot-days, 7am-9pm, class days only (in main panel)","34,676"
+Event lot-days dropped (all dates),366
+Class days in the data (Nov 11 2024 - Nov 11 2026),391
+Main panel rows (lot x class day x hour),"56,798"
+"Main panel rows, train (Fall 2024 - Spring 2026)","46,116"
+"Main panel rows, test (Fall 2026)","10,682"
+Share of main-panel rows with any ticket,0.142

@@ -33,7 +33,8 @@
   - Red zones, loading docks, and small lots that don't have enough data.
 - **Events removed:** the goal is to predict *normal* days. We drop every ticket whose Comment mentions "Event" (about 6,200 tickets, mostly football and shows) **and** every lot-day that had an event ticket.
 - **Hours:** 7am to 9pm, which covers about 98% of tickets.
-- **Train / test split:** train on Nov 2024 to Jun 2026, test on Fall 2026 (Aug to Nov 2026).
+- **School days only:** we keep only regular class days in the fall and spring semesters, from the first to the last day of classes, weekends included. Summer, winter break, study days and finals, recesses and university holidays are dropped (dates from USC's academic calendars; see `R/01_build_panel.R`). That leaves 391 class days.
+- **Train / test split:** train on Fall 2024 (from Nov 11), Spring 2025, Fall 2025 and Spring 2026; test on Fall 2026 (Aug 24 to Nov 10, 2026).
 
 ## 3. Unit of observation, outcome, explanatory variables
 
@@ -41,7 +42,7 @@
 |---|---|
 | **Unit** | One row per **lot × day × hour**. Hours with no ticket are filled in as zero. |
 | **Outcome (Y)** | **1 if at least one ticket was written in that lot during that hour, otherwise 0.** This reads as "enforcement was active." The ticket count is a robustness check. |
-| **Explanatory variables (X)** | Hour of day, day of week, semester period (fall, spring, summer, break). |
+| **Explanatory variables (X)** | Hour of day, day of week, semester (fall or spring). |
 
 **Why there's a separate model for each lot:** lots differ in size, and bigger lots get more tickets simply because they hold more cars. Within one lot the size never changes, so comparing hours inside a lot is fair. Because of this choice, **we compare hours within a lot, not lots against each other.** We don't need lot capacities.
 
