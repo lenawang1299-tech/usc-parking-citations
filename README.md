@@ -81,7 +81,8 @@ usc-citation/
 └── docs/
     ├── PROJECT_PLAN.md
     ├── methods_comparison.md
-    └── DATA_DICTIONARY.md
+    ├── DATA_DICTIONARY.md
+    └── FUTURE_PLAN.md       daily forecast and student app (future, not built)
 ```
 
 ## How to reproduce
@@ -106,3 +107,4 @@ The raw data in `data/raw/` comes from USC parking citations and includes licens
 - Early charts (raw shares, no model): [outputs/preliminary/](outputs/preliminary/)
 - Model results and predictions: [outputs/model_results/](outputs/model_results/)
 - Every decision we made: [DECISION_LOG.md](DECISION_LOG.md)
+- After the class: a daily forecast and a web app for USC students (plan only, not built): [docs/FUTURE_PLAN.md](docs/FUTURE_PLAN.md)
