@@ -45,7 +45,7 @@ We ran all six on every lot. We trained on Fall 2024 to Spring 2026 and tested o
 5. Linear probability model
 6. Baseline: the share of past days with a ticket in each hour
 
-**Result:** lasso logit predicted Fall 2026 best on average (AUC 0.76), with plain logit a close second, so we use it for every lot. Full results, predictions with confidence intervals, and how each number is calculated are in [outputs/model_results/](outputs/model_results/) ([EXPLANATION.md](outputs/model_results/EXPLANATION.md)).
+**Result:** lasso logit predicted Fall 2026 best on average (AUC 0.76), with plain logit a close second, so we use it for every lot. Recent days count more than old ones (weights halve every semester back), which improved every method slightly on Fall 2026. Full results, predictions with confidence intervals, and how each number is calculated are in [outputs/model_results/](outputs/model_results/) ([EXPLANATION.md](outputs/model_results/EXPLANATION.md)).
 
 ### Methods we ruled out
 

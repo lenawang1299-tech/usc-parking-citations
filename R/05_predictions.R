@@ -1,6 +1,7 @@
 # =============================================================================
-# 04_predictions.R
-# Uses the winning method from R/04_compare_methods.R (lasso logit) to predict
+# R/05_predictions.R
+# Uses the winning method from R/04_compare_methods.R (lasso logit), with the
+# recency weights chosen in R/06_recency_weights.R (half-life one semester), to predict
 # the chance of a ticket in every lot x hour, for weekdays and weekends, with
 # bootstrap 95% confidence intervals, and each lot's safest and riskiest hour.
 # Also reruns the predictions with event days kept (robustness check).
@@ -40,6 +41,15 @@ load_data <- function(file) {
   d
 }
 
+# Recency weights (see R/06_recency_weights.R): a day's weight halves for every
+# half-life (one semester = 182.5 days) it lies before the latest day in the data.
+half_life <- 182.5
+recency_weights <- function(dates, half_life) {
+  age <- as.numeric(max(as.IDate(dates)) - as.IDate(dates))
+  w <- 0.5 ^ (age / half_life)
+  w / mean(w)
+}
+
 # Same design as in R/04_compare_methods.R: all hour x weekday x semester interactions.
 lasso_x <- function(d) model.matrix(~ hour_f * weekday * semester, data = d)[, -1]
 
@@ -56,13 +66,15 @@ by_daytype <- function(p) grid[, .(hour, daytype, p)][, .(p = mean(p)), by = .(d
 
 # ---- Final model for one lot -------------------------------------------------------
 # Now that the method is chosen, it is refit on ALL class days (train + test,
-# Fall 2024 to Fall 2026) so the forecast uses every day we have.
+# Fall 2024 to Fall 2026) so the forecast uses every day we have, with recent
+# days weighted more.
 # The penalty (lambda) is picked by 10-fold CV with whole days as folds.
 fit_lot <- function(d) {
+  w <- recency_weights(d$date, half_life)
   set.seed(460)
   days   <- unique(d$date)
   foldid <- sample(rep(1:10, length.out = length(days)))[match(d$date, days)]
-  cv <- cv.glmnet(lasso_x(d), d$any_ticket, family = "binomial",
+  cv <- cv.glmnet(lasso_x(d), d$any_ticket, family = "binomial", weights = w,
                   type.measure = "deviance", foldid = foldid)
   list(lambda = cv$lambda.min,
        path   = cv$lambda[cv$lambda >= cv$lambda.min],    # penalty path down to lambda.min
@@ -79,6 +91,7 @@ boot_lot <- function(d, path) {
   days   <- unique(d$date)
   rows   <- split(seq_len(nrow(d)), match(d$date, days))
   x_all  <- lasso_x(d)
+  w      <- recency_weights(d$date, half_life)   # a resampled day keeps its original weight
   glmnet.control(fdev = 0)     # fit every lambda on the path (no early stop), so lambda.min always exists
   draws  <- list()
   failed <- 0
@@ -88,7 +101,7 @@ boot_lot <- function(d, path) {
   while (length(draws) < B) {
     idx <- unlist(rows[sample(length(days), replace = TRUE)], use.names = FALSE)
     p <- tryCatch(suppressWarnings({
-      m <- glmnet(x_all[idx, ], d$any_ticket[idx], family = "binomial", lambda = path)
+      m <- glmnet(x_all[idx, ], d$any_ticket[idx], family = "binomial", weights = w[idx], lambda = path)
       by_daytype(as.numeric(predict(m, x_grid, s = lambda, type = "response")))$p
     }), error = function(e) NULL)
     if (is.null(p)) failed <- failed + 1 else draws[[length(draws) + 1]] <- p
@@ -158,7 +171,7 @@ print(r4(ext)); print(r4(rob))
 # ---- Charts ------------------------------------------------------------------------
 hour_lab <- function(h) ifelse(h == 12, "12pm", ifelse(h < 12, paste0(h, "am"), paste0(h - 12, "pm")))
 pct_lab  <- function(s) as.character(round(100 * s))       # whole percent; "0" means under 0.5%
-note <- paste("Lasso logit, one model per lot, fit on USC fall and spring class days, Nov 2024 to Nov 2026 (event days removed).",
+note <- paste("Lasso logit with recency weights (half-life one semester), one model per lot, fit on USC fall and spring class days, Nov 2024 to Nov 2026 (event days removed).",
               "Chance that at least one ticket is written in the lot during that hour.", sep = "\n")
 theme_set(theme_minimal(base_size = 13) +
             theme(plot.title = element_text(face = "bold"),

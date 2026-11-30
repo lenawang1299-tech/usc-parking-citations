@@ -1,0 +1,7 @@
+method,half_life,auc_unweighted,auc_weighted,dev_unweighted,dev_weighted,lots_weighted_better_dev
+Logit,One semester,0.754,0.7593,0.6538,0.6502,8
+Random forest,One semester,0.7557,0.7624,0.6673,0.6638,10
+Lasso logit,One semester,0.7602,0.7601,0.6509,0.6473,8
+Pruned tree,One semester,0.74,0.749,0.6552,0.6496,8
+LPM,One year,0.7457,0.749,0.6646,0.662,9
+Baseline,One semester,0.6888,0.6954,0.6959,0.691,8

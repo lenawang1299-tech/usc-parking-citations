@@ -17,6 +17,7 @@ This is a prediction question, not a causal one (Lectures 1 and 6). So we choose
 - **Sample:** main (University Park) campus only. One separate model for each of the 11 main-campus lots with at least 900 tickets: McCarthy Way, Downey Way, Figueroa St., Royal St., Shrine, Lot 2, Jefferson St., Flower St., Lot V, 37th Place and Grand Ave. Together they hold about 72% of all tickets. This matches the 11 UPC locations on USC Transportation's rates sheet. Health Sciences Campus lots (P1, P8, P10, P12, P14, Valley Lot) are excluded. SSRI Lot is not on the rates sheet for either campus and is excluded.
 - **Train / test:** train on Nov 2024 to Jun 2026, test on Fall 2026.
 - **How we pick the winner:** out-of-sample deviance and ROC/AUC on the Fall 2026 test set (Lectures 4 and 5), plus K-fold CV inside the training data where a method needs tuning.
+- **Recency weights (added Nov 30):** because the data is a time series, every method was also fit with weights that halve for every half-life a day lies in the past (half-lives tried: none, one year, one semester; chosen on Spring 2026 validation, before touching Fall 2026). The weights improved all six methods slightly on Fall 2026, and lasso logit stayed best, so the final model is a recency-weighted lasso logit with a one-semester half-life. Details: `outputs/model_results/EXPLANATION.md`, script `R/06_recency_weights.R`.
 
 ## Methods we can use, ranked from most to least likely to win
 

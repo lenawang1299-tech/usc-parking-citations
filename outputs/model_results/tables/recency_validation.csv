@@ -1,0 +1,19 @@
+method,half_life,mean_auc,mean_deviance,chosen
+Logit,None,0.7567,0.7303,FALSE
+Logit,One year,0.7618,0.7267,FALSE
+Logit,One semester,0.7645,0.7251,TRUE
+Random forest,None,0.7296,0.754,FALSE
+Random forest,One year,0.7304,0.7531,FALSE
+Random forest,One semester,0.7311,0.752,TRUE
+Lasso logit,None,0.7205,0.757,FALSE
+Lasso logit,One year,0.7241,0.7528,FALSE
+Lasso logit,One semester,0.7273,0.7488,TRUE
+Pruned tree,None,0.7013,0.7723,FALSE
+Pruned tree,One year,0.7044,0.7734,FALSE
+Pruned tree,One semester,0.7174,0.7633,TRUE
+LPM,None,0.7463,0.7324,FALSE
+LPM,One year,0.7517,0.7299,TRUE
+LPM,One semester,0.7533,0.7303,FALSE
+Baseline,None,0.6893,0.7626,FALSE
+Baseline,One year,0.6977,0.7582,FALSE
+Baseline,One semester,0.7004,0.7558,TRUE
