@@ -8,30 +8,30 @@
 
 | File | What it is |
 |---|---|
-| `method_comparison_by_lot.csv` | Test-set AUC and deviance for every lot × method (66 rows), with each method's rank within the lot |
-| `method_comparison_summary.csv` | Averages over the 11 lots, and how many lots each method won |
-| `method_comparison_events_kept.csv` | The same summary, with event days kept (robustness) |
-| `predictions_lot_hour.csv` | **Main result.** Predicted chance for every lot × weekday/weekend × hour (308 rows), with 95% bootstrap CIs |
-| `safest_riskiest_hour.csv` | One row per lot × weekday/weekend: safest hour, riskiest hour, safest hour between 9am and 5pm, with CIs |
-| `robustness_events_kept.csv` | Safest/riskiest hour and average chance, events removed vs kept |
-| `1_predicted_heatmap.png` | Chart: predicted chance, lot × hour, weekday and weekend panels (white = rounds to 0%) |
-| `2_royal_st_predicted.png`, `3_downey_way_predicted.png` | Charts: one lot by hour, weekday vs weekend, with CI lines |
-| `4_method_comparison.png` | Chart: test AUC and deviance of the six methods |
+| `tables/method_comparison_by_lot.csv` | Test-set AUC and deviance for every lot × method (66 rows), with each method's rank within the lot |
+| `tables/method_comparison_summary.csv` | Averages over the 11 lots, and how many lots each method won |
+| `tables/method_comparison_events_kept.csv` | The same summary, with event days kept (robustness) |
+| `tables/predictions_lot_hour.csv` | **Main result.** Predicted chance for every lot × weekday/weekend × hour (308 rows), with 95% bootstrap CIs |
+| `tables/safest_riskiest_hour.csv` | One row per lot × weekday/weekend: safest hour, riskiest hour, safest hour between 9am and 5pm, with CIs |
+| `tables/robustness_events_kept.csv` | Safest/riskiest hour and average chance, events removed vs kept |
+| `figures/1_predicted_heatmap.png` | Chart: predicted chance, lot × hour, weekday and weekend panels (white = rounds to 0%) |
+| `figures/2_royal_st_predicted.png`, `figures/3_downey_way_predicted.png` | Charts: one lot by hour, weekday vs weekend, with CI lines |
+| `figures/4_method_comparison.png` | Chart: test AUC and deviance of the six methods |
 
 ## How to reproduce
 
 From the repo root (R packages `data.table`, `ggplot2`, `randomForest`, `glmnet`, `rpart`):
 
 ```
-Rscript R/03_compare_methods.R   # about 4 minutes: method comparison (files 'method_*', chart 4)
-Rscript R/04_predictions.R       # about 4 minutes on 4 cores: predictions, CIs, robustness, charts 1-3
+Rscript R/04_compare_methods.R   # about 4 minutes: method comparison (files 'method_*', chart 4)
+Rscript R/05_predictions.R       # about 4 minutes on 4 cores: predictions, CIs, robustness, charts 1-3
 ```
 
 Every random step uses `set.seed(460)`, so rerunning gives byte-for-byte the same CSVs and charts (checked by running both scripts twice and comparing file checksums).
 
-## Step 1: compare six methods (`R/03_compare_methods.R`)
+## Step 1: compare six methods (`R/04_compare_methods.R`)
 
-**Data:** `data/clean/model_data.csv`, one row per lot × class day × hour (7am to 9pm), event days removed. Outcome `any_ticket` (0/1). Predictors: hour, weekday, semester. Ticket status and appeals are never used.
+**Data:** `data/processed/model_data.csv`, one row per lot × class day × hour (7am to 9pm), event days removed. Outcome `any_ticket` (0/1). Predictors: hour, weekday, semester. Ticket status and appeals are never used.
 
 **For each lot separately:** fit on the training days (Fall 2024 to Spring 2026, 315 days), predict every hour of the test days (Fall 2026, 76 days), and score the predictions.
 
@@ -73,7 +73,7 @@ Every random step uses `set.seed(460)`, so rerunning gives byte-for-byte the sam
 
 The random forest ranks hours well (AUC 0.755) but its probabilities are less accurate (deviance 0.667); the tree and LPM are a step behind.
 
-## Step 3: predictions (`R/04_predictions.R`)
+## Step 3: predictions (`R/05_predictions.R`)
 
 1. **Refit on all class days.** Once the method is chosen, each lot's lasso logit is refit on all 391 class days (train + test) with a new CV-chosen penalty, so the forecast uses every day we have.
 2. **Predict every cell:** 14 hours × 7 weekdays × 2 semesters = 196 predicted chances per lot.
@@ -114,7 +114,7 @@ Numbers in brackets are 95% bootstrap CIs. "1pm" means the hour from 1:00 to 1:5
 
 ## Robustness: event days kept
 
-Both steps were rerun on `data/clean/model_data_events_kept.csv`, which keeps the 244 class-day event lot-days.
+Both steps were rerun on `data/processed/model_data_events_kept.csv`, which keeps the 244 class-day event lot-days.
 
 - **Method choice is unchanged.** Lasso logit is still best on average (AUC 0.728, deviance 0.692) and wins on deviance in 8 of 11 lots (`method_comparison_events_kept.csv`). All methods score a bit lower, because event days are harder to predict from hour, weekday and semester alone.
 - **Weekday predictions barely move.** The riskiest weekday hour is the same in all 11 lots, the safest is the same in 9 of 11, and the average weekday chance changes by at most 1 percentage point (`robustness_events_kept.csv`).

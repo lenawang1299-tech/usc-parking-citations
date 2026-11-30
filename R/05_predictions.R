@@ -1,20 +1,20 @@
 # =============================================================================
 # 04_predictions.R
-# Uses the winning method from R/03_compare_methods.R (lasso logit) to predict
+# Uses the winning method from R/04_compare_methods.R (lasso logit) to predict
 # the chance of a ticket in every lot x hour, for weekdays and weekends, with
 # bootstrap 95% confidence intervals, and each lot's safest and riskiest hour.
 # Also reruns the predictions with event days kept (robustness check).
-# How every number is calculated: results/EXPLANATION.md
+# How every number is calculated: outputs/model_results/EXPLANATION.md
 #
-# Input : data/clean/model_data.csv, data/clean/model_data_events_kept.csv
-# Output: results/predictions_lot_hour.csv        every lot x day type x hour, with CIs
-#         results/safest_riskiest_hour.csv        one row per lot x day type
-#         results/robustness_events_kept.csv      safest/riskiest hour, events kept vs removed
-#         results/1_predicted_heatmap.png         lot x hour heatmap, weekday and weekend
-#         results/2_royal_st_predicted.png        Royal St. worked example with CIs
-#         results/3_downey_way_predicted.png      Downey Way with CIs
+# Input : data/processed/model_data.csv, data/processed/model_data_events_kept.csv
+# Output: outputs/model_results/tables/predictions_lot_hour.csv        every lot x day type x hour, with CIs
+#         outputs/model_results/tables/safest_riskiest_hour.csv        one row per lot x day type
+#         outputs/model_results/tables/robustness_events_kept.csv      safest/riskiest hour, events kept vs removed
+#         outputs/model_results/figures/1_predicted_heatmap.png         lot x hour heatmap, weekday and weekend
+#         outputs/model_results/figures/2_royal_st_predicted.png        Royal St. worked example with CIs
+#         outputs/model_results/figures/3_downey_way_predicted.png      Downey Way with CIs
 #
-# Run from the repo root:  Rscript R/04_predictions.R   (about 10 minutes on 4 cores)
+# Run from the repo root:  Rscript R/05_predictions.R   (about 10 minutes on 4 cores)
 # Needs: data.table, ggplot2, glmnet (parallel ships with R)
 # =============================================================================
 
@@ -22,8 +22,10 @@ library(data.table)
 library(ggplot2)
 library(glmnet)
 
-out <- "results"
-dir.create(out, showWarnings = FALSE)
+out     <- "outputs/model_results"
+fig_dir <- file.path(out, "figures")
+tab_dir <- file.path(out, "tables")
+for (d in c(fig_dir, tab_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 B   <- 500                                   # bootstrap replications
 
 lot_order <- c("McCarthy Way", "Downey Way", "Figueroa St.", "Royal St.", "Shrine",
@@ -38,7 +40,7 @@ load_data <- function(file) {
   d
 }
 
-# Same design as in R/03_compare_methods.R: all hour x weekday x semester interactions.
+# Same design as in R/04_compare_methods.R: all hour x weekday x semester interactions.
 lasso_x <- function(d) model.matrix(~ hour_f * weekday * semester, data = d)[, -1]
 
 # The grid we predict for: every hour x weekday x semester (14 x 7 x 2 = 196 cells).
@@ -107,8 +109,8 @@ predict_all <- function(d, with_ci) {
   }))
 }
 
-pred     <- predict_all(load_data("data/clean/model_data.csv"), with_ci = TRUE)
-pred_rob <- predict_all(load_data("data/clean/model_data_events_kept.csv"), with_ci = FALSE)
+pred     <- predict_all(load_data("data/processed/model_data.csv"), with_ci = TRUE)
+pred_rob <- predict_all(load_data("data/processed/model_data_events_kept.csv"), with_ci = FALSE)
 
 # ---- Safest and riskiest hour per lot and day type ---------------------------------
 # Safest = hour with the lowest predicted chance; riskiest = the highest.
@@ -148,9 +150,9 @@ setorder(rob, daytype, lot)
 r4 <- function(x) { x <- copy(x); num <- names(x)[sapply(x, is.double)]; x[, (num) := lapply(.SD, round, 4), .SDcols = num]; x }
 pred[, lot := factor(lot, levels = lot_order)]
 setorder(pred, daytype, lot, hour)
-fwrite(r4(pred), file.path(out, "predictions_lot_hour.csv"))
-fwrite(r4(ext),  file.path(out, "safest_riskiest_hour.csv"))
-fwrite(r4(rob),  file.path(out, "robustness_events_kept.csv"))
+fwrite(r4(pred), file.path(tab_dir, "predictions_lot_hour.csv"))
+fwrite(r4(ext),  file.path(tab_dir, "safest_riskiest_hour.csv"))
+fwrite(r4(rob),  file.path(tab_dir, "robustness_events_kept.csv"))
 print(r4(ext)); print(r4(rob))
 
 # ---- Charts ------------------------------------------------------------------------
@@ -178,7 +180,7 @@ p1 <- ggplot(heat, aes(hour, lot)) +
        subtitle = "% chance at least one ticket is written in that hour (white = rounds to 0%)",
        x = "Hour starting", y = NULL, caption = note) +
   theme(panel.grid = element_blank(), strip.text = element_text(face = "bold", hjust = 0))
-ggsave(file.path(out, "1_predicted_heatmap.png"), p1, width = 11, height = 9, dpi = 200, bg = "white")
+ggsave(file.path(fig_dir, "1_predicted_heatmap.png"), p1, width = 11, height = 9, dpi = 200, bg = "white")
 
 # Charts 2 and 3: one lot, weekday vs weekend, with 95% bootstrap CIs.
 lot_bars <- function(lot_name, file) {
@@ -194,7 +196,7 @@ lot_bars <- function(lot_name, file) {
          subtitle = "Bars = lasso logit prediction; lines = 95% bootstrap confidence interval",
          x = "Hour starting", y = NULL, caption = note) +
     theme(legend.position = "top", legend.justification = "left")
-  ggsave(file.path(out, file), p, width = 10, height = 5, dpi = 200, bg = "white")
+  ggsave(file.path(fig_dir, file), p, width = 10, height = 5, dpi = 200, bg = "white")
 }
 lot_bars("Royal St.",  "2_royal_st_predicted.png")
 lot_bars("Downey Way", "3_downey_way_predicted.png")

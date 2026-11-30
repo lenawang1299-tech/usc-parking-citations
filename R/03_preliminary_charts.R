@@ -1,18 +1,21 @@
 # =============================================================================
-# preliminary_results/make_charts.R
+# R/03_preliminary_charts.R
 # Makes the three preliminary-results charts (raw shares, no model yet).
-# How each number is calculated: preliminary_results/EXPLANATION.md
+# How each number is calculated: outputs/preliminary/EXPLANATION.md
 #
 # Run from the repo root, after R/01_build_panel.R:
-#   Rscript preliminary_results/make_charts.R
+#   Rscript R/03_preliminary_charts.R
 # Needs: data.table, ggplot2, scales
 # =============================================================================
 
 library(data.table)
 library(ggplot2)
 
-out   <- "preliminary_results"
-panel <- fread("output/panel_main.csv")
+out     <- "outputs/preliminary"
+fig_dir <- file.path(out, "figures")
+tab_dir <- file.path(out, "tables")
+for (d in c(fig_dir, tab_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
+panel <- fread("data/interim/panel_main.csv")
 
 lot_order <- c("McCarthy Way", "Downey Way", "Figueroa St.", "Royal St.", "Shrine",
                "Lot 2", "Jefferson St.", "Flower St.", "Lot V", "37th Place", "Grand Ave.")
@@ -23,7 +26,7 @@ panel[, daytype := ifelse(weekday %in% c("Sat", "Sun"), "Weekend", "Weekday")]
 share <- panel[, .(days_with_ticket = sum(any_ticket), days = .N, share = mean(any_ticket)),
                by = .(lot, daytype, hour)]
 setorder(share, daytype, lot, hour)
-fwrite(share, file.path(out, "share_lot_hour_daytype.csv"))
+fwrite(share, file.path(tab_dir, "share_lot_hour_daytype.csv"))
 
 # ---- Shared style ---------------------------------------------------------------
 hour_lab <- function(h) ifelse(h == 12, "12pm", ifelse(h < 12, paste0(h, "am"), paste0(h - 12, "pm")))
@@ -52,7 +55,7 @@ p1 <- ggplot(heat, aes(hour, lot)) +
        subtitle = "% of class days with at least one ticket in that hour (white = 0%)",
        x = "Hour starting", y = NULL, caption = note) +
   theme(panel.grid = element_blank(), strip.text = element_text(face = "bold", hjust = 0))
-ggsave(file.path(out, "1_heatmap_lot_hour_weekday_weekend.png"), p1,
+ggsave(file.path(fig_dir, "1_heatmap_lot_hour_weekday_weekend.png"), p1,
        width = 11, height = 9, dpi = 200, bg = "white")
 
 # ---- Charts 2 and 3: one lot by hour, weekday vs weekend bars ---------------------
@@ -70,7 +73,7 @@ lot_bars <- function(lot_name, file) {
                             d[daytype == "Weekday", days[1]], d[daytype == "Weekend", days[1]]),
          x = "Hour starting", y = NULL, caption = note) +
     theme(legend.position = "top", legend.justification = "left")
-  ggsave(file.path(out, file), p, width = 10, height = 5, dpi = 200, bg = "white")
+  ggsave(file.path(fig_dir, file), p, width = 10, height = 5, dpi = 200, bg = "white")
 }
 lot_bars("Royal St.",  "2_royal_st_hourly_weekday_weekend.png")
 lot_bars("Downey Way", "3_downey_way_hourly_weekday_weekend.png")

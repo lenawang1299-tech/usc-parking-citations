@@ -16,7 +16,7 @@
 
 ## 1. Data
 
-- **Source:** `data/usc_parking_tickets_20261113.csv`. It holds 81,693 USC parking citations issued Nov 11, 2024 to Nov 11, 2026, across 125 locations.
+- **Source:** `data/raw/usc_parking_tickets_20261113.csv`. It holds 81,693 USC parking citations issued Nov 11, 2024 to Nov 11, 2026, across 125 locations.
 - **Columns we use:** `Location`, `Issue Date and Time`, `Comment` (only to find event tickets).
 - **Columns we never use:** `Plate`, `Account ID`, `Vehicle`, `Color`, `Current Status`.
   - Plate and account ID are personal data. **Never print them in any output.**
@@ -89,7 +89,15 @@ We fit the **same six methods on each lot** and pick the winner using the Fall 2
 
 | Path | What it holds |
 |---|---|
-| `data/` | Raw ticket CSV (private; contains personal data) |
+| `data/raw/` | Raw ticket CSV (private; contains plates and account IDs, never shown in outputs) |
+| `data/interim/` | Lot × day × hour panels built from the raw data |
+| `data/processed/` | Clean modeling data (see `docs/DATA_DICTIONARY.md`) |
+| `R/` | Analysis scripts, numbered in run order (01 to 05); `run_all.R` runs them all |
+| `outputs/preliminary/` | Raw-share charts and table, with `EXPLANATION.md` |
+| `outputs/model_results/` | Method comparison, predictions and charts, with `EXPLANATION.md` |
+| `reports/presentation/` | Class presentation deck and its build script |
+| `reports/final_report/` | Final report (due Dec 14) |
 | `docs/PROJECT_PLAN.md` | This plan |
 | `docs/methods_comparison.md` | Method ranking, pros and cons, and methods we're not using |
+| `docs/DATA_DICTIONARY.md` | Columns of the modeling data |
 | `DECISION_LOG.md` | Every decision and change, oldest first |

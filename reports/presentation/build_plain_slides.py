@@ -1,5 +1,5 @@
-# Builds presentation/usc_parking_slides.pptx: plain white 7-slide deck (slide 6 split over two pages).
-# Run: python3 presentation/build_plain_slides.py   (needs python-pptx)
+# Builds reports/presentation/usc_parking_slides.pptx: plain white 7-slide deck (slide 6 split over two pages).
+# Run: python3 reports/presentation/build_plain_slides.py   (needs python-pptx)
 import re
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
@@ -8,7 +8,7 @@ from pptx.oxml.ns import qn
 from lxml import etree
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
-P=os.path.join(HERE,'..','preliminary_results','')
+P=os.path.join(HERE,'..','..','outputs','preliminary','figures','')
 prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
 BL=prs.slide_layouts[6]
 def tb(s,x,y,w,h):

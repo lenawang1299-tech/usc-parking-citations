@@ -2,11 +2,11 @@
 # 01_build_panel.R
 # Build the lot x day x hour panel for the "safest hour to park" project.
 #
-# Input : data/usc_parking_tickets_20261113.csv  (raw tickets, contains personal
+# Input : data/raw/usc_parking_tickets_20261113.csv  (raw tickets, contains personal
 #         data: Plate and Account ID are NEVER written to any output)
-# Output: output/panel_main.csv          main panel (class days only, event lot-days removed)
-#         output/panel_events_kept.csv   robustness panel (events kept + flag)
-#         output/panel_build_summary.csv ticket counts at each cleaning step
+# Output: data/interim/panel_main.csv        main panel (class days only, event lot-days removed)
+#         data/interim/panel_events_kept.csv   robustness panel (events kept + flag)
+#         data/interim/panel_build_summary.csv ticket counts at each cleaning step
 #
 # Run from the repo root:  Rscript R/01_build_panel.R
 # Needs: data.table
@@ -16,8 +16,8 @@
 suppressPackageStartupMessages(library(data.table))
 
 # ---- Settings ---------------------------------------------------------------
-raw_file   <- "data/usc_parking_tickets_20261113.csv"
-out_dir    <- "output"
+raw_file   <- "data/raw/usc_parking_tickets_20261113.csv"
+out_dir    <- "data/interim"
 first_day  <- as.Date("2024-11-11")   # first day in the data
 last_day   <- as.Date("2026-11-11")   # last day in the data
 hours_kept <- 7:20                    # hour slots 7:00-7:59 ... 20:59 = 7am to 9pm

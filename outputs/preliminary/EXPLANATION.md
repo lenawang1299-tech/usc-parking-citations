@@ -1,6 +1,6 @@
 # Preliminary results: how the charts and numbers are made
 
-> **Preliminary.** These are raw shares taken straight from the data. No model has been fitted yet and there are no confidence intervals. The models (logit, random forest, lasso, pruned tree, LPM) come next; see [`docs/PROJECT_PLAN.md`](../docs/PROJECT_PLAN.md).
+> **Preliminary.** These are raw shares taken straight from the data. No model has been fitted yet and there are no confidence intervals. The models (logit, random forest, lasso, pruned tree, LPM) come next; see [`docs/PROJECT_PLAN.md`](../../docs/PROJECT_PLAN.md).
 
 ## ⚠️ What we excluded, and why
 
@@ -14,30 +14,30 @@ Starting point: **81,693 tickets** (Nov 11 2024 to Nov 11 2026). The charts use 
 | 4 | **Hours before 7am and from 9pm on** | 110 tickets (on kept lot-days) | Few tickets fall in these hours (about 2% overall), too few to estimate. |
 | 5 | **Columns never used**: Plate, Account ID, Vehicle, Color, Current Status (including appeals) | — | Plates and account IDs are personal data and never appear in any output. Ticket status and appeal results are not predictors: a ticket shows enforcement was present even if it was later overturned, so every ticket is counted. |
 
-These exclusions, and the reasons for them, are also recorded in [`DECISION_LOG.md`](../DECISION_LOG.md) (rows 20, 23, 24, 26, 28, 30 and 36).
+These exclusions, and the reasons for them, are also recorded in [`DECISION_LOG.md`](../../DECISION_LOG.md) (rows 20, 23, 24, 26, 28, 30 and 36).
 
 ## Files in this folder
 
 | File | What it is |
 |---|---|
-| `1_heatmap_lot_hour_weekday_weekend.png` | Chart 1: lot × hour heatmap, with weekday and weekend panels |
-| `2_royal_st_hourly_weekday_weekend.png` | Chart 2: Royal St. Structure by hour, weekday vs weekend bars |
-| `3_downey_way_hourly_weekday_weekend.png` | Chart 3: Downey Way Structure by hour, weekday vs weekend bars |
-| `share_lot_hour_daytype.csv` | Every number shown in the three charts |
-| `make_charts.R` | The R code that makes the CSV and the three charts |
+| `figures/1_heatmap_lot_hour_weekday_weekend.png` | Chart 1: lot × hour heatmap, with weekday and weekend panels |
+| `figures/2_royal_st_hourly_weekday_weekend.png` | Chart 2: Royal St. Structure by hour, weekday vs weekend bars |
+| `figures/3_downey_way_hourly_weekday_weekend.png` | Chart 3: Downey Way Structure by hour, weekday vs weekend bars |
+| `tables/share_lot_hour_daytype.csv` | Every number shown in the three charts |
+| [`R/03_preliminary_charts.R`](../../R/03_preliminary_charts.R) | The R code that makes the CSV and the three charts |
 
 ## How to reproduce
 
 From the repo root, in R (packages `data.table`, `ggplot2`, `scales`):
 
 ```r
-source("R/01_build_panel.R")               # step 1: build the panel (output/panel_main.csv)
-source("preliminary_results/make_charts.R") # step 2: shares and charts (this folder)
+source("R/01_build_panel.R")         # step 1: build the panel (data/interim/panel_main.csv)
+source("R/03_preliminary_charts.R")  # step 2: shares and charts (this folder)
 ```
 
 ## Step 1: from tickets to a panel (`R/01_build_panel.R`)
 
-1. **Read only three columns** from `data/usc_parking_tickets_20261113.csv`: Location, Comment and Issue Date and Time. Plates, account IDs, vehicle, color and ticket status are never read, so they can't appear in any result.
+1. **Read only three columns** from `data/raw/usc_parking_tickets_20261113.csv`: Location, Comment and Issue Date and Time. Plates, account IDs, vehicle, color and ticket status are never read, so they can't appear in any result.
 2. **Keep the 11 main-campus lots:** McCarthy Way, Downey Way, Figueroa St., Royal St., Shrine, Lot 2, Jefferson St., Flower St., Lot V, 37th Place and Grand Ave. That's 58,754 tickets.
 3. **Remove events.** A ticket is an event ticket if its Comment contains "event" (any capitalization), for example "No Event payment detected". There are 6,153 of them. Any **lot-day** with an event ticket is removed entirely: 366 lot-days, 8,146 tickets. That leaves 50,608 tickets on normal days.
 4. **Keep only normal school days.** Using USC's academic calendars, keep only regular class days in the fall and spring semesters, from the first to the last day of classes, weekends included. Summer, winter break, study days and finals, fall and spring recess, Thanksgiving and university holidays (Labor Day, MLK Day, Presidents' Day, Veterans Day) are dropped. That leaves **391 class days**:
@@ -54,7 +54,7 @@ source("preliminary_results/make_charts.R") # step 2: shares and charts (this fo
 5. **Build the grid.** Make one row for every lot × class day × hour from 7am to 8pm, where hour 12 means 12:00 to 12:59. Count the tickets in each row; a row with no ticket gets 0. Lot-days with an event are left out. That gives 56,798 rows, holding 34,676 tickets.
 6. **Outcome:** `any_ticket` = 1 if the row has at least one ticket, otherwise 0.
 
-## Step 2: the share in each chart (`make_charts.R`)
+## Step 2: the share in each chart (`R/03_preliminary_charts.R`)
 
 Each day is labeled **Weekday** (Mon to Fri) or **Weekend** (Sat, Sun). For each lot, day type and hour:
 

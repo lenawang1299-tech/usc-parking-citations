@@ -26,5 +26,5 @@ About 10 minutes, 12 slides plus a "Who did what" slide for Q&A. Full scripts ar
 
 ## Rebuild
 
-From the repo root: `npm install pptxgenjs react-icons react react-dom sharp`, then `node presentation/build_deck.js`.
-Every number on the slides is read from `preliminary_results/share_lot_hour_daytype.csv` or the panel counts in `preliminary_results/EXPLANATION.md`; the three charts are the repo PNGs, unchanged.
+From the repo root: `npm install pptxgenjs react-icons react react-dom sharp`, then `node reports/presentation/archive/build_deck.js`.
+Every number on the slides is read from `outputs/preliminary/tables/share_lot_hour_daytype.csv` or the panel counts in `outputs/preliminary/EXPLANATION.md`; the three charts are the repo PNGs, unchanged.

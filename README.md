@@ -1,51 +1,108 @@
 # When should I park so I don't get a ticket?
 
-Econ460 final project (Fall 2026) on USC parking tickets. Here's what we've done so far.
+**Predicting the safest hour to park at USC's main-campus lots from two years of parking citations.**
+Econ460 final project (Causal Inference and Machine Learning, Fall 2026), built in R.
 
-## Research question
+![Predicted chance of a ticket by lot and hour](outputs/model_results/figures/1_predicted_heatmap.png)
+
+## Key findings
+
+- **Lasso logit predicts best.** Out of six methods tested on a held-out semester (Fall 2026), lasso logit had the highest average AUC (0.760) and lowest deviance (0.651), with plain logit a close second.
+- **Midday is riskiest.** On weekdays every lot's riskiest hour falls between 9am and 4pm: Downey Way at noon (53%), McCarthy Way at 1pm (49%), Royal St. at noon (45%).
+- **Evenings and weekends are safest.** By 7 to 8pm most lots are under 7%, and weekends are much safer everywhere.
+- **Robust to event days.** Keeping event days in the data leaves the method ranking and every lot's riskiest weekday hour unchanged.
+
+A "chance" here is the predicted probability that at least one ticket is written in that lot during that hour on a normal class day.
+
+---
+
+## The one-minute version (for teammates)
+
+### Research question
 
 **Plain version:** When should I park so I don't get a ticket?
 
 **Formal version:** For each main-campus USC parking lot, which hours of a normal school day have the lowest chance of a citation?
 
-## What we did
+### What we did
 
 - Took 2 years of USC parking tickets (Nov 2024 to Nov 2026).
 - Kept the 11 busiest main-campus lots, class days only (no breaks, finals or event days), 7am to 9pm.
 - For every lot, day and hour we ask one yes/no question: **was there at least one ticket?**
 
-## We test each lot on its own
+### We test each lot on its own
 
 We fit a **separate model for each of the 11 lots**. Why: big lots get more tickets just because they hold more cars. Inside one lot the size never changes, so comparing its hours is fair. So we compare **hours within a lot**, not lots against each other.
 
-## Methods we'll try
+### Methods we tried
 
-We run all six on every lot. We train on Fall 2024 to Spring 2026 and test on Fall 2026. Whichever predicts Fall 2026 best wins.
+We ran all six on every lot. We trained on Fall 2024 to Spring 2026 and tested on Fall 2026. Whichever predicted Fall 2026 best won.
 
 1. Logit (logistic regression)
 2. Random forest
 3. Lasso logit
-4. Pruned classification tree
+4. Pruned tree
 5. Linear probability model
 6. Baseline: the share of past days with a ticket in each hour
 
-**Result:** lasso logit predicted Fall 2026 best on average (AUC 0.76), with plain logit a close second, so we use it for every lot. On weekdays each lot's riskiest hour falls between 9am and 4pm (Downey Way noon 53%, Royal St. noon 45%) and the evening is safest; weekends are much safer. Full results, predictions with confidence intervals, and how each number is calculated: [results/](results/) ([EXPLANATION.md](results/EXPLANATION.md)).
+**Result:** lasso logit predicted Fall 2026 best on average (AUC 0.76), with plain logit a close second, so we use it for every lot. Full results, predictions with confidence intervals, and how each number is calculated are in [outputs/model_results/](outputs/model_results/) ([EXPLANATION.md](outputs/model_results/EXPLANATION.md)).
 
-## Methods we ruled out
+### Methods we ruled out
 
 - **RD, DiD, IV, experiments (RCT):** these measure cause and effect after a policy change. We're predicting, and there's no policy change.
 - **Multinomial logit:** it predicts *which hour* a ticket falls in, not the chance of a ticket in each hour. Wrong question.
 - **K-means, PCA:** they group data but don't predict anything.
 
+---
+
+## Repository structure
+
+```
+usc-citation/
+├── README.md
+├── DECISION_LOG.md          every decision and change, oldest first
+├── run_all.R                rebuilds every output in order
+├── data/
+│   ├── raw/                 raw ticket CSV (private: has plates and account IDs)
+│   ├── interim/             lot x day x hour panels
+│   └── processed/           clean modeling data
+├── R/
+│   ├── 01_build_panel.R         raw tickets -> data/interim/
+│   ├── 02_make_model_data.R     panel -> data/processed/
+│   ├── 03_preliminary_charts.R  raw shares -> outputs/preliminary/
+│   ├── 04_compare_methods.R     six methods per lot -> outputs/model_results/
+│   └── 05_predictions.R         lasso predictions with bootstrap CIs -> outputs/model_results/
+├── outputs/
+│   ├── preliminary/         figures/, tables/, EXPLANATION.md
+│   └── model_results/       figures/, tables/, EXPLANATION.md
+├── reports/
+│   ├── presentation/        class slides and their build script (old deck in archive/)
+│   └── final_report/        final report, due Dec 14
+└── docs/
+    ├── PROJECT_PLAN.md
+    ├── methods_comparison.md
+    └── DATA_DICTIONARY.md
+```
+
+## How to reproduce
+
+From the repo root, with R and the packages `data.table`, `ggplot2`, `glmnet`, `randomForest` and `rpart`:
+
+```
+Rscript run_all.R
+```
+
+This runs the five scripts in `R/` in order (about 10 minutes). Every random step uses `set.seed(460)`, so the rebuilt CSVs and charts match the committed ones byte for byte. Each output folder's `EXPLANATION.md` says how every number is calculated.
+
+## Data and privacy
+
+The raw data in `data/raw/` comes from USC parking citations and includes license plates and account IDs. The scripts read only the lot, comment and time columns, and **no plate or ID ever appears in any output**. Keep this repository private.
+
 ## More detail
 
 - Full plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 - Methods, pros and cons: [docs/methods_comparison.md](docs/methods_comparison.md)
-- Clean data for modeling: [data/clean/](data/clean/) (see its [data dictionary](data/clean/DATA_DICTIONARY.md))
-- Early charts: [preliminary_results/](preliminary_results/)
-- Model results and predictions: [results/](results/)
+- Modeling data columns: [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)
+- Early charts (raw shares, no model): [outputs/preliminary/](outputs/preliminary/)
+- Model results and predictions: [outputs/model_results/](outputs/model_results/)
 - Every decision we made: [DECISION_LOG.md](DECISION_LOG.md)
-
-To rebuild everything in R, run `R/01_build_panel.R`, then `R/02_make_model_data.R`, then `preliminary_results/make_charts.R`, then `R/03_compare_methods.R` and `R/04_predictions.R`.
-
-The raw data in `data/` has plates and account IDs. Never show them in results.

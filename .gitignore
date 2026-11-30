@@ -1,0 +1,15 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+
+# Node (presentation build)
+node_modules/
+package-lock.json
+
+# Office lock files
+~$*

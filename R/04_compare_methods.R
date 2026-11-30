@@ -2,16 +2,16 @@
 # 03_compare_methods.R
 # Fits the six methods separately for each of the 11 lots on the training data
 # (Fall 2024 to Spring 2026) and scores them on the test data (Fall 2026).
-# How every number is calculated: results/EXPLANATION.md
+# How every number is calculated: outputs/model_results/EXPLANATION.md
 #
-# Input : data/clean/model_data.csv              (main comparison)
-#         data/clean/model_data_events_kept.csv  (robustness: same comparison)
-# Output: results/method_comparison_by_lot.csv          AUC and deviance, lot x method
-#         results/method_comparison_summary.csv         averages over lots, wins
-#         results/method_comparison_events_kept.csv     same, events kept
-#         results/4_method_comparison.png               chart
+# Input : data/processed/model_data.csv              (main comparison)
+#         data/processed/model_data_events_kept.csv  (robustness: same comparison)
+# Output: outputs/model_results/tables/method_comparison_by_lot.csv          AUC and deviance, lot x method
+#         outputs/model_results/tables/method_comparison_summary.csv         averages over lots, wins
+#         outputs/model_results/tables/method_comparison_events_kept.csv     same, events kept
+#         outputs/model_results/figures/4_method_comparison.png               chart
 #
-# Run from the repo root:  Rscript R/03_compare_methods.R
+# Run from the repo root:  Rscript R/04_compare_methods.R
 # Needs: data.table, ggplot2, randomForest, glmnet, rpart
 # =============================================================================
 
@@ -21,8 +21,10 @@ library(randomForest)
 library(glmnet)
 library(rpart)
 
-out <- "results"
-dir.create(out, showWarnings = FALSE)
+out     <- "outputs/model_results"
+fig_dir <- file.path(out, "figures")
+tab_dir <- file.path(out, "tables")
+for (d in c(fig_dir, tab_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 
 lot_order <- c("McCarthy Way", "Downey Way", "Figueroa St.", "Royal St.", "Shrine",
                "Lot 2", "Jefferson St.", "Flower St.", "Lot V", "37th Place", "Grand Ave.")
@@ -134,16 +136,16 @@ summarise <- function(res) {
   s[order(mean_deviance)]
 }
 
-main <- compare(load_data("data/clean/model_data.csv"))
+main <- compare(load_data("data/processed/model_data.csv"))
 summ <- summarise(main)
-rob  <- compare(load_data("data/clean/model_data_events_kept.csv"))
+rob  <- compare(load_data("data/processed/model_data_events_kept.csv"))
 summ_rob <- summarise(rob)
 
 r4 <- function(x) { x <- copy(x); num <- names(x)[sapply(x, is.double)]; x[, (num) := lapply(.SD, round, 4), .SDcols = num]; x }
-fwrite(r4(main), file.path(out, "method_comparison_by_lot.csv"))
-fwrite(r4(summ), file.path(out, "method_comparison_summary.csv"))
+fwrite(r4(main), file.path(tab_dir, "method_comparison_by_lot.csv"))
+fwrite(r4(summ), file.path(tab_dir, "method_comparison_summary.csv"))
 fwrite(r4(rbind(cbind(data = "events removed (main)", summ), cbind(data = "events kept", summ_rob))),
-       file.path(out, "method_comparison_events_kept.csv"))
+       file.path(tab_dir, "method_comparison_events_kept.csv"))
 print(summ)
 print(summ_rob)
 
@@ -164,4 +166,4 @@ p <- ggplot(long, aes(value, method)) +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"), plot.caption = element_text(hjust = 0, colour = "grey40"),
         panel.grid.minor = element_blank(), strip.text = element_text(face = "bold", hjust = 0))
-ggsave(file.path(out, "4_method_comparison.png"), p, width = 10, height = 4.5, dpi = 200, bg = "white")
+ggsave(file.path(fig_dir, "4_method_comparison.png"), p, width = 10, height = 4.5, dpi = 200, bg = "white")

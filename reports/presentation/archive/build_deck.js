@@ -1,6 +1,6 @@
-// Builds presentation/citation_forecast.pptx from the numbers in
-// preliminary_results/share_lot_hour_daytype.csv and the three repo charts.
-// Run from the repo root:  node presentation/build_deck.js
+// Builds reports/presentation/archive/citation_forecast.pptx from the numbers in
+// outputs/preliminary/tables/share_lot_hour_daytype.csv and the three repo charts.
+// Run from the repo root:  node reports/presentation/archive/build_deck.js
 // Needs: npm install pptxgenjs react-icons react react-dom sharp
 const fs = require("fs");
 const path = require("path");
@@ -11,12 +11,12 @@ const sharp = require("sharp");
 const W = require("react-icons/wi");
 const F = require("react-icons/fa");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "../../..");
 const OUT = path.join(__dirname, "citation_forecast.pptx");
 const APPLY_THEME = process.env.APPLY_THEME_JS; // path to the pptx skill's apply_theme.js (optional)
 
 // ---------- data (all numbers on the slides come from this CSV) ----------
-const rows = fs.readFileSync(path.join(ROOT, "preliminary_results/share_lot_hour_daytype.csv"), "utf8")
+const rows = fs.readFileSync(path.join(ROOT, "outputs/preliminary/tables/share_lot_hour_daytype.csv"), "utf8")
   .trim().split("\n").slice(1).map(l => {
     const [lot, daytype, hour, k, n, share] = l.split(",");
     return { lot, daytype, hour: +hour, k: +k, n: +n, share: +share };
@@ -276,7 +276,7 @@ async function icon(Comp, color, size = 256) {
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Preliminary results" });
   s.addText("Forecast map: stormy weekdays, clear weekends", { placeholder: "title" });
   const hmH = 5.85, hmW = hmH * 2200 / 1800;
-  s.addImage({ path: path.join(ROOT, "preliminary_results/1_heatmap_lot_hour_weekday_weekend.png"), x: 0.6, y: 1.3, w: hmW, h: hmH,
+  s.addImage({ path: path.join(ROOT, "outputs/preliminary/figures/1_heatmap_lot_hour_weekday_weekend.png"), x: 0.6, y: 1.3, w: hmW, h: hmH,
     altText: "Heatmap of the share of class days with at least one ticket, by lot and hour, weekdays and weekends" });
   const cx = 0.6 + hmW + 0.4, cw = 12.73 - cx;
   const stat = async (y, big, label, Comp, col) => {
@@ -307,7 +307,7 @@ async function icon(Comp, color, size = 256) {
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Preliminary results" });
   s.addText("Poll answer: at Royal St., 3pm beats noon", { placeholder: "title" });
   const chW = 8.0, chH = chW / 2;
-  s.addImage({ path: path.join(ROOT, "preliminary_results/2_royal_st_hourly_weekday_weekend.png"), x: 0.6, y: 1.3, w: chW, h: chH,
+  s.addImage({ path: path.join(ROOT, "outputs/preliminary/figures/2_royal_st_hourly_weekday_weekend.png"), x: 0.6, y: 1.3, w: chW, h: chH,
     altText: "Royal St. share of class days with a ticket by hour, weekday versus weekend" });
   // weekday forecast strip
   const stripY = 5.55, cellW = chW / 14;
@@ -346,7 +346,7 @@ async function icon(Comp, color, size = 256) {
   // ======================= 8. Downey Way =======================
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Preliminary results" });
   s.addText("Downey Way: the 8am rush and the lunch storm", { placeholder: "title" });
-  s.addImage({ path: path.join(ROOT, "preliminary_results/3_downey_way_hourly_weekday_weekend.png"), x: 4.73, y: 1.3, w: chW, h: chH,
+  s.addImage({ path: path.join(ROOT, "outputs/preliminary/figures/3_downey_way_hourly_weekday_weekend.png"), x: 4.73, y: 1.3, w: chW, h: chH,
     altText: "Downey Way share of class days with a ticket by hour, weekday versus weekend" });
   const dl = [
     [W.WiThunderstorm, HEX.accent4, `8am: ${pct(downey8.share)}%`, `Then it drops to ${pct(downey9.share)}% at 9am. Arriving one hour later halves the risk.`],

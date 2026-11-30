@@ -1,27 +1,27 @@
 # Clean modeling data: data dictionary
 
-These files are the **input for the modeling step** (logit, random forest, lasso logit, pruned tree, LPM and the hourly-share baseline). They are made by code, so never edit them by hand.
+The files in `data/processed/` are the **input for the modeling step** (logit, random forest, lasso logit, pruned tree, LPM and the hourly-share baseline). They are made by code, so never edit them by hand.
 
 ```
-Rscript R/01_build_panel.R       # raw tickets -> output/panel_*.csv
-Rscript R/02_make_model_data.R   # panel -> data/clean/model_data*.csv
+Rscript R/01_build_panel.R       # data/raw/ tickets -> data/interim/panel_*.csv
+Rscript R/02_make_model_data.R   # panel -> data/processed/model_data*.csv
 ```
 
-The preliminary-results charts don't use these files. They read `output/panel_main.csv` (see `preliminary_results/`).
+The preliminary-results charts don't use these files. They read `data/interim/panel_main.csv` (see `outputs/preliminary/`).
 
 ## Files
 
 | File | Rows | Use |
 |---|---|---|
-| `model_data.csv` | 56,798 | **Main modeling data.** Event lot-days removed. |
-| `model_data_events_kept.csv` | 60,214 | Robustness check only: the same class days with the 244 event lot-days kept, flagged by `event_lotday`. |
+| `data/processed/model_data.csv` | 56,798 | **Main modeling data.** Event lot-days removed. |
+| `data/processed/model_data_events_kept.csv` | 60,214 | Robustness check only: the same class days with the 244 event lot-days kept, flagged by `event_lotday`. |
 
 ## Unit of observation
 
 One row = **one lot × one class day × one hour** (7am to 9pm, so 14 hours per day).
 
 - **Lots (11):** McCarthy Way, Downey Way, Figueroa St., Royal St., Shrine, Lot 2, Jefferson St., Flower St., Lot V, 37th Place, Grand Ave.
-- **Days:** 391 fall and spring class days, weekends included. Summer, finals, breaks, recesses and holidays are excluded (see `preliminary_results/EXPLANATION.md` for what was excluded and why).
+- **Days:** 391 fall and spring class days, weekends included. Summer, finals, breaks, recesses and holidays are excluded (see `outputs/preliminary/EXPLANATION.md` for what was excluded and why).
 - **Hours with no ticket are included as 0.** That's what lets us model the chance of a ticket.
 
 ## Columns
@@ -48,7 +48,7 @@ About 14% of rows have `any_ticket = 1` (train 14.3%, test 13.7%).
 
 ```r
 library(data.table)
-d <- fread("data/clean/model_data.csv")
+d <- fread("data/processed/model_data.csv")
 d[, `:=`(hour     = factor(hour),
          weekday  = factor(weekday, levels = c("Mon","Tue","Wed","Thu","Fri","Sat","Sun")),
          semester = factor(semester, levels = c("fall","spring")))]
