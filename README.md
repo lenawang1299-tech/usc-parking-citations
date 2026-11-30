@@ -12,6 +12,7 @@ From the repo root, in R (needs `data.table` and `ggplot2`):
 
 ```r
 source("R/01_build_panel.R")        # builds the panels in output/
+source("R/02_make_model_data.R")    # clean modeling data in data/clean/
 source("preliminary_results/make_charts.R") # makes the preliminary-results charts
 ```
 
@@ -20,6 +21,7 @@ source("preliminary_results/make_charts.R") # makes the preliminary-results char
 | File | What it is |
 |---|---|
 | `data/usc_parking_tickets_20261113.csv` | Raw tickets. Contains plates and account IDs: never print them. |
+| `data/clean/model_data.csv` | **Clean data for modeling.** See the [data dictionary](data/clean/DATA_DICTIONARY.md). Robustness version: `model_data_events_kept.csv`. |
 | `output/panel_main.csv` | Main panel: one row per lot × class day × hour (7am to 9pm), event lot-days removed. Class days only (fall and spring semesters, no breaks, holidays or finals). |
 | `output/panel_events_kept.csv` | Same, with event lot-days kept and flagged (`event_lotday`), for the robustness check. |
 | `output/panel_build_summary.csv` | Ticket and row counts at each cleaning step. |
