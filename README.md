@@ -16,7 +16,7 @@ A "chance" here is the predicted probability that at least one ticket is written
 
 ---
 
-## The one-minute version (for teammates)
+## The one-minute version
 
 ### Research question
 
@@ -58,12 +58,12 @@ We ran all six on every lot. We trained on Fall 2024 to Spring 2026 and tested o
 ## Repository structure
 
 ```
-usc-citation/
+usc-parking-citations/
 ├── README.md
 ├── DECISION_LOG.md          every decision and change, oldest first
 ├── run_all.R                rebuilds every output in order
 ├── data/
-│   ├── raw/                 raw ticket CSV (private: has plates and account IDs)
+│   ├── raw/                 raw ticket CSV goes here (not distributed, see Data and privacy)
 │   ├── interim/             lot x day x hour panels
 │   └── processed/           clean modeling data
 ├── R/
@@ -97,7 +97,14 @@ This runs the five scripts in `R/` in order (about 10 minutes). Every random ste
 
 ## Data and privacy
 
-The raw data in `data/raw/` comes from USC parking citations and includes license plates and account IDs. The scripts read only the lot, comment and time columns, and **no plate or ID ever appears in any output**. Keep this repository private.
+The raw citation records include license plates and account IDs, so **the raw file is not distributed in this repository**. Everything published here is aggregated to lot, day and hour: the scripts read only the lot, comment and time columns, and no plate or ID appears in any data file or output.
+
+To rerun the full pipeline from scratch, place the raw ticket CSV at `data/raw/usc_parking_tickets_20261113.csv`. Without it, `R/02_make_model_data.R` onward still run from the committed panel in `data/interim/`.
+
+## Credits
+
+- **Data collection:** Fangyu Liu (web scraping of the citation records).
+- **Data pipeline, modeling, analysis and documentation in this repository:** Lena Wang.
 
 ## More detail
 

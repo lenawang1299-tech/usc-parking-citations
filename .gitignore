@@ -13,3 +13,7 @@ package-lock.json
 
 # Office lock files
 ~$*
+
+# Raw citation records (contain plates and account IDs): never commit
+data/raw/*
+!data/raw/README.md
