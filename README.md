@@ -8,8 +8,8 @@ Econ460 final project (Causal Inference and Machine Learning, Fall 2026), built 
 ## Key findings
 
 - **Lasso logit predicts best.** Out of six methods tested on a held-out semester (Fall 2026), lasso logit had the highest average AUC (0.760) and lowest deviance (0.651), with plain logit a close second.
-- **Midday is riskiest.** On weekdays every lot's riskiest hour falls between 9am and 4pm: Downey Way at noon (53%), McCarthy Way at 1pm (49%), Royal St. at noon (45%).
-- **Evenings and weekends are safest.** By 7 to 8pm most lots are under 7%, and weekends are much safer everywhere.
+- **Midday is riskiest.** On weekdays every lot's riskiest hour falls between 9am and 4pm: Downey Way at noon (54%), McCarthy Way at 1pm (51%), Royal St. at noon (45%).
+- **Evenings and weekends are safest.** By 8pm ten of the eleven lots are at 6% or lower, and weekends are much safer everywhere.
 - **Robust to event days.** Keeping event days in the data leaves the method ranking and every lot's riskiest weekday hour unchanged.
 
 A "chance" here is the predicted probability that at least one ticket is written in that lot during that hour on a normal class day.
@@ -71,7 +71,8 @@ usc-parking-citations/
 │   ├── 02_make_model_data.R     panel -> data/processed/
 │   ├── 03_preliminary_charts.R  raw shares -> outputs/preliminary/
 │   ├── 04_compare_methods.R     six methods per lot -> outputs/model_results/
-│   └── 05_predictions.R         lasso predictions with bootstrap CIs -> outputs/model_results/
+│   ├── 05_predictions.R         lasso predictions with bootstrap CIs -> outputs/model_results/
+│   └── 06_recency_weights.R     recency-weight test and validation -> outputs/model_results/
 ├── outputs/
 │   ├── preliminary/         figures/, tables/, EXPLANATION.md
 │   └── model_results/       figures/, tables/, EXPLANATION.md
@@ -93,7 +94,7 @@ From the repo root, with R and the packages `data.table`, `ggplot2`, `glmnet`, `
 Rscript run_all.R
 ```
 
-This runs the five scripts in `R/` in order (about 10 minutes). Every random step uses `set.seed(460)`, so the rebuilt CSVs and charts match the committed ones byte for byte. Each output folder's `EXPLANATION.md` says how every number is calculated.
+This runs the six scripts in `R/` in order (about 10 minutes). Every random step uses `set.seed(460)`, so the rebuilt CSVs and charts match the committed ones byte for byte. Each output folder's `EXPLANATION.md` says how every number is calculated.
 
 ## Data and privacy
 
