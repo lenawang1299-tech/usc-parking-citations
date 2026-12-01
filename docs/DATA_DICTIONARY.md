@@ -44,6 +44,21 @@ About 14% of rows have `any_ticket = 1` (train 14.3%, test 13.7%).
 
 **Never in these files:** plate, account ID, vehicle, color, ticket status or appeal result.
 
+## Output table for the portfolio tool: `predictions_lot_dow_hour.csv`
+
+`outputs/model_results/tables/predictions_lot_dow_hour.csv` is made by `R/07_predictions_dow.R` from `model_data.csv`. It holds predictions only (no tickets, plates or IDs). There is one row per **lot × day of week × hour**, so 11 × 7 × 14 = 1,078 rows. How it is calculated: `outputs/model_results/EXPLANATION.md`, Step 5.
+
+| Column | Type | Values | Meaning |
+|---|---|---|---|
+| `lot` | text | the 11 lots above | Parking lot |
+| `dow` | text | Mon, Tue, Wed, Thu, Fri, Sat, Sun | Day of the week |
+| `hour` | integer | 7 to 20 | Hour starting (7 = 7:00 to 7:59am, 20 = 8:00 to 8:59pm) |
+| `p` | number 0 to 1 | | Predicted chance of at least one ticket in that lot and hour on a normal class day (recency-weighted lasso logit, fall and spring averaged), rounded to 4 decimals |
+| `ci_low`, `ci_high` | number 0 to 1 | | 95% bootstrap confidence interval (500 day-level resamples) |
+| `boot_failed` | integer | 0, 1, 2 | Bootstrap resamples for that lot that failed to converge and were redrawn (the same for all of a lot's rows) |
+
+The average of a lot's Mon to Fri `p` at an hour equals the Weekday `p` in `predictions_lot_hour.csv`, and the average of Sat and Sun equals the Weekend `p`, up to rounding.
+
 ## Loading in R
 
 ```r

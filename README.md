@@ -72,7 +72,8 @@ usc-parking-citations/
 │   ├── 03_preliminary_charts.R  raw shares -> outputs/preliminary/
 │   ├── 04_compare_methods.R     six methods per lot -> outputs/model_results/
 │   ├── 05_predictions.R         lasso predictions with bootstrap CIs -> outputs/model_results/
-│   └── 06_recency_weights.R     recency-weight test and validation -> outputs/model_results/
+│   ├── 06_recency_weights.R     recency-weight test and validation -> outputs/model_results/
+│   └── 07_predictions_dow.R     lasso predictions by day of week -> outputs/model_results/
 ├── outputs/
 │   ├── preliminary/         figures/, tables/, EXPLANATION.md
 │   └── model_results/       figures/, tables/, EXPLANATION.md

@@ -12,6 +12,7 @@
 | `tables/method_comparison_summary.csv` | Averages over the 11 lots, and how many lots each method won |
 | `tables/method_comparison_events_kept.csv` | The same summary, with event days kept (robustness) |
 | `tables/predictions_lot_hour.csv` | **Main result.** Predicted chance for every lot × weekday/weekend × hour (308 rows), with 95% bootstrap CIs |
+| `tables/predictions_lot_dow_hour.csv` | The same predictions for each day of the week separately (Mon to Sun), every lot × day × hour (1,078 rows), with 95% bootstrap CIs. Feeds the day-of-week view of the portfolio tool |
 | `tables/safest_riskiest_hour.csv` | One row per lot × weekday/weekend: safest hour, riskiest hour, safest hour between 9am and 5pm, with CIs |
 | `tables/robustness_events_kept.csv` | Safest/riskiest hour and average chance, events removed vs kept |
 | `figures/1_predicted_heatmap.png` | Chart: predicted chance, lot × hour, weekday and weekend panels (white = rounds to 0%) |
@@ -29,6 +30,7 @@ From the repo root (R packages `data.table`, `ggplot2`, `randomForest`, `ranger`
 Rscript R/04_compare_methods.R   # about 4 minutes: method comparison (files 'method_*', chart 4)
 Rscript R/05_predictions.R       # about 4 minutes on 4 cores: predictions, CIs, robustness, charts 1-3
 Rscript R/06_recency_weights.R   # about 3 minutes on 4 cores: recency-weight tuning and test (files 'recency_*', chart 5)
+Rscript R/07_predictions_dow.R   # about 3 minutes on 4 cores: day-of-week predictions (predictions_lot_dow_hour.csv)
 ```
 
 Every random step uses `set.seed(460)`, so rerunning gives byte-for-byte the same CSVs and charts (checked by running the scripts twice and comparing file checksums).
@@ -153,6 +155,22 @@ Numbers in brackets are 95% bootstrap CIs. "1pm" means the hour from 1:00 to 1:5
 3. **So the final model uses the weights:** lasso logit with a one-semester half-life (`R/05_predictions.R`). Compared with the unweighted version, 60% of the predicted chances move by less than 1 percentage point and 78% by less than 2, and the largest move is about 9 points (for example, Figueroa St. weekdays at 10am rose from 34% to 43%, reflecting more enforcement there in recent semesters).
 
 Notes: the random forest here uses the `ranger` package, because `randomForest` can't take weights (each tree's bootstrap sample draws days in proportion to their weight). Its unweighted scores match `R/04_compare_methods.R` closely (AUC 0.756 vs 0.755). The baseline becomes a weighted share of days with a ticket in each hour.
+
+## Step 5: day-of-week predictions (`R/07_predictions_dow.R`)
+
+`predictions_lot_dow_hour.csv` gives the chance of a ticket for **each day of the week** instead of the weekday/weekend averages, for the day-of-week view of the portfolio tool.
+
+1. **Same model.** Each lot's final model is fit exactly as in Step 3: lasso logit on all 391 class days, recency weights with a one-semester half-life, the penalty chosen by the same 10-fold day-level CV with `set.seed(460)`.
+2. **Predictions.** For each lot, day of week and hour, `p` is the average of the fall and spring predictions (fall and spring weighted equally, as in Step 3). That gives 7 days × 14 hours = 98 numbers per lot, 1,078 rows in all.
+3. **CIs.** These come from the same 500 day-level bootstrap resamples as Step 4 (same seed, same draws, same skipped failures: 1 in Lot V, 2 in 37th Place). `ci_low` and `ci_high` are the 2.5th and 97.5th percentiles of each day-hour's 500 predictions.
+4. **Check against `predictions_lot_hour.csv`.** The weekday number there is the average of the Monday to Friday predictions, and the weekend number is the average of Saturday and Sunday, so averaging the new rows should give the old ones back. The script checks this and stops if it fails.
+   - The mean of the unrounded Mon to Fri (or Sat and Sun) predictions differs from the published `p` by at most 0.00005, which is just the rounding of the published file to 4 decimals.
+   - If you average the rounded values in the CSV instead, the largest difference is 0.00008.
+   - From the same fits and bootstrap draws, the script also rebuilds every column of `predictions_lot_hour.csv` (`p`, both CI ends and `boot_failed`), and the result is identical. This shows it is the same model.
+   - The weekday/weekend CIs are **not** averages of the day CIs, because a CI for an average is narrower than the average of the CIs. That is why the day-level CIs are wider.
+5. **Repeated values.** Several hours or days in a lot can share exactly the same `p` (for example, McCarthy Way on Monday at 7am, 9am and 11am is 38.2% each time). The lasso set the terms that would separate those cells to zero, meaning the data didn't show a reliable difference between them.
+
+Reading it: day-level estimates rest on about one fifth of the weekday data each, so their CIs are wide. For example, Royal St. at noon is 64% on Wednesdays (CI 50% to 79%) but 38% on Mondays (CI 28% to 48%). Compare days within a lot only where the CIs clearly separate.
 
 ## Robustness: event days kept
 
